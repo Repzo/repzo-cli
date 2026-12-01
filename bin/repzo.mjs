@@ -28,6 +28,7 @@ import { promisify } from "node:util";
 import { EMBEDDED_SKILLS } from "../lib/embedded-skill.generated.mjs";
 import { ACCOUNTING_COMMANDS } from "../lib/accounting-commands.generated.mjs";
 import { SETTINGS_COMMANDS } from "../lib/settings-commands.generated.mjs";
+import { MODULE_COMMANDS } from "../lib/module-commands.generated.mjs";
 import { setMacOSKeychainCredential } from "../lib/macos-keychain.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -928,6 +929,20 @@ for (const item of SETTINGS_COMMANDS) {
 		...(item.args.length ? { args: item.args } : {}),
 		...(item.body ? { body: true } : {}),
 		...(item.pagination ? { pagination: item.pagination } : {}),
+		mutation: item.mutation,
+		...(item.gotchas.length ? { gotchas: item.gotchas } : {}),
+	});
+}
+
+// Whole modules and extra actions on existing records (print templates,
+// subscriptions, project tasks, ticket merges, …), generated from the public
+// module resources in repzo-crm (server/api/v1/modules).
+for (const item of MODULE_COMMANDS) {
+	command(item.tokens, item.method, item.path, item.description, {
+		...(item.args.length ? { args: item.args } : {}),
+		...(item.body ? { body: true } : {}),
+		...(item.pagination ? { pagination: item.pagination } : {}),
+		...(item.download ? { download: true } : {}),
 		mutation: item.mutation,
 		...(item.gotchas.length ? { gotchas: item.gotchas } : {}),
 	});
