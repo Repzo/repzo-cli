@@ -78,3 +78,39 @@ These run as you, from your own connected Gmail, Outlook or IMAP mailbox: browse
 
 - Send: `repzo send templates`, `repzo send series` (sequences, with `launch`, `pause` and `enrollments`), `repzo send deliveries`, `repzo send suppressions`, `repzo send brands`, `repzo send domains`, `repzo send webhooks`, `repzo send approval-policies`, `repzo send org-settings`.
 - AI agents: `repzo agents approvals list|approve|reject`, `repzo agents handoffs list`, `repzo agents memories list|forget`, `repzo agents traces list|get`, `repzo agents suggestions list`, `repzo agents model-options`.
+
+## Booking pages and online booking
+
+- Meeting links (booking pages people use to book time with you or a team): `repzo meeting-links list|get|create|update|delete`, `repzo meeting-links readiness` before sharing, `repzo meeting-links teams`, each member's hours with `repzo meeting-links schedules get|update`, and booked meetings with `repzo meeting-links calendar` and `repzo meeting-links bookings get|retry`.
+- Online booking (the appointments booking site): `repzo booking portal get|update`, `repzo booking links` (share links and QR codes), `repzo booking banners` (with `reorder`, `duplicate`, `publish`).
+
+## Listings and Pulse
+
+- Listings (properties for sale or rent): `repzo listings list|get|create|update|delete`.
+- Pulse (the team feed): `repzo pulse feed`, `repzo pulse posts create` (notifies the team), `repzo pulse kudos give`, `repzo pulse leaderboard`, `repzo pulse perks` and `repzo pulse redemptions`. Posting, reacting and giving kudos run as you: browser login only.
+
+## Radar and the Content hub
+
+- Radar (automatic warnings about records): `repzo radar findings list|get`, then `acknowledge`, `snooze`, `resolve` or `dismiss`. Templates: `repzo radar templates` (with `preview`, `activate`, `pause`, `run`), and `repzo radar catalog` for ready-made ones.
+- Content hub sites: `repzo content pages`, `repzo content templates apply`, and groups, reordering and versions of articles under `repzo content`.
+
+## Team, roles and audit log
+
+These change who can do what in the workspace. Confirm each change with the user, and run them with a browser login (app keys are refused).
+
+- Members: `repzo members list|get|update`, `repzo members set-visibility`, `repzo members remove` (optionally hand their records to someone else), and roles with `repzo members roles`.
+- Invitations: `repzo invitations list|send|resend|delete` (sending emails the person).
+- Roles: `repzo roles list|get|create|update|delete`, with permissions by name from `repzo permissions list`. Nobody can grant a permission they don't hold.
+- Record history: `repzo audit-logs list` for who changed what on a record.
+
+## Campaigns, forms, segments and store extras
+
+- Campaigns: `repzo campaigns clone`, `repzo campaigns templates list`, `repzo campaigns stats`, `repzo campaigns timeline`.
+- Forms: `repzo forms duplicate`, `repzo forms fields set`, `repzo forms stats`, `repzo forms submissions`.
+- Segments: `repzo segments members list`, `repzo segments fields get`, `repzo segments templates list`.
+- Store: `repzo commerce overview`, `repzo commerce analytics`, `repzo commerce abandoned-checkouts list|get` (recovery link and email; the email is real).
+
+## Chat and voice extras
+
+- Chat (runs as you): `repzo chat search messages`, `repzo chat saved list`, `repzo chat scheduled list`, `repzo chat drafts list`, `repzo chat unread`, `repzo chat activity list`, and channel management under `repzo chat channels`.
+- Voice settings: `repzo voice numbers list|available|purchase` (buying a number costs money; it needs `acknowledgeCharges: true` and the user's go-ahead), `repzo voice extensions list`, `repzo voice users get|update`, `repzo voice directory`, `repzo voice usage`.
