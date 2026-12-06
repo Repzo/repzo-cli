@@ -49,6 +49,9 @@ repzo agents tools AGENT_ID --all --json
 | `update_request` | Updates a request | `search_requests`, `search_request_types` | chat, calling |
 | `send_email` | Sends an email | `search_contacts` | chat only |
 | `create_project` | Creates a project | `search_projects` | chat, calling |
+| `lookup_google_sheet_rows` | Finds rows in a picked Google Sheet (a price, stock level, order status) | `list_google_sheets` | chat, calling |
+| `add_google_sheet_row` | Adds a row to a picked Google Sheet (a new lead, a booking) | `list_google_sheets` | chat, calling |
+| `update_google_sheet_row` | Changes cells in one row of a picked Google Sheet, found by a column value | `list_google_sheets` | chat, calling |
 
 `check_my_loyalty` is a read capability (the customer's own loyalty balance), not an action. Like other helpers it cannot be enabled on its own; read `helpers` in the Function list to see which Function brings it.
 
@@ -64,7 +67,7 @@ The response adds `fields`: the Function's inputs, each with `key`, `label`, `de
 
 ## Configure a Function
 
-The update body is `{ "enabled": true|false, "config": { "instructions", "bindings", "whatsappFlows" } }`. `config` is optional.
+The update body is `{ "enabled": true|false, "config": { "instructions", "bindings", "whatsappFlows", "googleSheets" } }`. `config` is optional.
 
 - `instructions` (up to 2,000 characters): when the agent should use this Function and how. Example: "Only book after the customer has picked a slot from get_availability_slots. Confirm the date and time back to them first."
 - `bindings`: per input field key, where the value comes from:
@@ -73,6 +76,7 @@ The update body is `{ "enabled": true|false, "config": { "instructions", "bindin
   - `{ "source": "variable", "variable": "contact.phone" }` — taken from a Playbook variable path.
   - `"allowBackward": true` can be added to the `stageId` binding of `upsert_contact` only (see below). Any other field returns `422`.
 - `whatsappFlows` (only for `send_whatsapp_flow`, required there): 1–20 published Flows as `[{ "flowId": "…", "instructions": "When to send this Flow" }]`. Get IDs from `repzo agents whatsapp-flows AGENT_ID --json` and use only those with `available: true`.
+- `googleSheets` (only for the three Google Sheets Functions, required there): 1–10 sheets as `[{ "spreadsheetId": "…", "tab": "Leads", "instructions": "What this sheet is for" }]`. `tab` is optional: set it to lock the Function to one tab, leave it out to allow any tab. Get IDs, tab titles and column names from `repzo agents google-sheets AGENT_ID --json`. See [Google Sheets Functions](#google-sheets-functions).
 
 Example file `function-update.json`:
 
@@ -124,10 +128,36 @@ Typical setup: a fixed stage, and the owner chosen by the agent from its instruc
 
 In `repzo agents test` conversations the call is simulated: its result reports the stage and owner it would set (or that the stage would be skipped) without changing the contact.
 
+## Google Sheets Functions
+
+These let an agent read and write spreadsheets the workspace picked in Google Sheets.
+
+1. **Connecting is web-only.** An admin connects Google and picks spreadsheets in the web app (Marketplace → Google Sheets), in Google's own file picker. The CLI can't connect Google or pick sheets. If `repzo agents google-sheets AGENT_ID` returns `409`, ask the user to do that first. If `connection.status` isn't `active`, they need to reconnect there.
+2. **Read the sheets.** `repzo agents google-sheets AGENT_ID --json` lists each picked sheet's `spreadsheetId`, its tabs and their column names (row 1 of each tab). An `error` on a sheet means Google couldn't open it (deleted, or access removed).
+3. **Enable each Function you need** with only the sheets it should touch:
+
+```bash
+cat > sheets-lookup.json <<'JSON'
+{
+  "enabled": true,
+  "config": {
+    "instructions": "Look up prices when the customer asks. Answer only from the sheet.",
+    "googleSheets": [
+      { "spreadsheetId": "1AbC…", "tab": "Prices", "instructions": "Price list, one row per product; the Product column holds the name." }
+    ]
+  }
+}
+JSON
+repzo agents functions update AGENT_ID lookup_google_sheet_rows --data @sheets-lookup.json --dry-run
+repzo agents functions update AGENT_ID lookup_google_sheet_rows --data @sheets-lookup.json --yes
+```
+
+Give `add_google_sheet_row` and `update_google_sheet_row` their own `googleSheets` list, usually locked to one tab. The agent writes values by column name, so the instructions should name the columns ("Fill Name, Phone and Source"). Values are saved as plain text, never as formulas. `update_google_sheet_row` finds the row by one column (such as an order number) and changes only the cells it is given. A search reads up to 10,000 rows; past that it says the row may be further down instead of "not found".
+
 Rules:
 
 - Enable a Function before a Playbook flow or procedure uses its tool. Then re-read `repzo agents tools AGENT_ID --json` and confirm `allowed: true`.
 - Disabling a Function that a Playbook flow or procedure still uses returns `409`. Check `usedIn`, edit the Playbook (or the manual procedure) first, then disable.
-- A `422` names the invalid field: an unknown binding key, a value outside `options`, an unpublished Flow, or instructions that are too long.
+- A `422` names the invalid field: an unknown binding key, a value outside `options`, an unpublished Flow, a Google Sheet that isn't picked in Marketplace, or instructions that are too long.
 - Function changes are draft changes. Test the draft, then publish with explicit approval.
 - Function writes run simulated during `repzo agents test` conversations; they never change real records there.
