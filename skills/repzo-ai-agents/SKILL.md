@@ -1,6 +1,6 @@
 ---
 name: repzo-ai-agents
-description: Create, inspect, improve, configure, publish, deploy, roll back, diagnose, and safely test Repzo Workstation AI agents through the public `repzo` CLI. Use when a user asks to build or review an agent, edit its Playbook, enable or configure Functions (CRM actions such as create_order, create_appointment, send_whatsapp_flow), check which tools it can use, manage Knowledge, guidance, or procedures, change handoff or deployments, publish or restore a version, read runs, unresolved questions, or answer feedback, or test an agent end to end in Inbox.
+description: Create, inspect, improve, configure, publish, deploy, roll back, diagnose, and safely test Repzo Workstation AI agents through the public `repzo` CLI. Use when a user asks to build or review an agent, edit its Playbook, enable or configure Functions (CRM actions such as create_order, create_appointment, send_whatsapp_flow, or Google Sheets lookups and rows), check which tools it can use, manage Knowledge, guidance, or procedures, change handoff or deployments, publish or restore a version, read runs, unresolved questions, or answer feedback, or test an agent end to end in Inbox.
 ---
 
 # Repzo AI Agents

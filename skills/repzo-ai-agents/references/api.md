@@ -30,6 +30,7 @@ All commands call `/api/v1/agents` with a delegated `foxu-*` token (browser logi
 | `repzo agents functions update ID NAME` | `PATCH /agents/{id}/functions/{name}` |
 | `repzo agents tools ID` | `GET /agents/{id}/tools` |
 | `repzo agents whatsapp-flows ID` | `GET /agents/{id}/whatsapp-flows` |
+| `repzo agents google-sheets ID` | `GET /agents/{id}/google-sheets` (409 when Google Sheets isn't connected) |
 | `repzo agents playbook validate ID` | `POST /agents/{id}/playbook/validate` (read-only, no `--yes`) |
 | `repzo agents versions list ID` | `GET /agents/{id}/versions` |
 | `repzo agents versions get ID VERSION` | `GET /agents/{id}/versions/{versionId}` |

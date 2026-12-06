@@ -1478,10 +1478,11 @@ command(["agents", "functions", "update"], "PATCH", "/agents/{id}/functions/{nam
 	args: ["id", "name"],
 	body: true,
 	gotchas: [
-		"Body: { enabled: boolean, config?: { instructions? (≤2000 chars), bindings?, whatsappFlows? } }.",
+		"Body: { enabled: boolean, config?: { instructions? (≤2000 chars), bindings?, whatsappFlows?, googleSheets? } }.",
 		"bindings: { FIELD_KEY: { source: \"agent\", instructions? } | { source: \"fixed\", value } | { source: \"variable\", variable } }. Get field keys from agents functions get.",
 		"upsert_contact can move the chat's contact to a contact-pipeline stage (stageId, plus pipelineId for another contact pipeline) and set its owner (ownerUserId, an active member). Take both IDs from the field options of agents functions get. It never moves a contact back to an earlier stage of the same pipeline (the result says skipped) unless the stageId binding adds allowBackward: true; allowBackward is rejected on any other field.",
 		"send_whatsapp_flow needs config.whatsappFlows: [{ flowId, instructions? }] with 1–20 published Flows from agents whatsapp-flows; it is chat (WhatsApp) only.",
+		"lookup_google_sheet_rows, add_google_sheet_row and update_google_sheet_row need config.googleSheets: [{ spreadsheetId, tab?, instructions? }] with 1–10 sheets from agents google-sheets. Google Sheets must be connected and the sheets picked in the web app first (Marketplace → Google Sheets).",
 		"Disabling a function still used by a Playbook flow or procedure returns 409: edit the Playbook or procedure first (see usedIn).",
 		"Changes the draft; publish to make it live.",
 	],
@@ -1499,6 +1500,16 @@ command(["agents", "whatsapp-flows"], "GET", "/agents/{id}/whatsapp-flows", "Lis
 	args: ["id"],
 	pagination: "offset",
 	gotchas: ["Use the returned id as flowId in send_whatsapp_flow config.whatsappFlows. Only Flows with available: true can be sent."],
+});
+command(["agents", "google-sheets"], "GET", "/agents/{id}/google-sheets", "List the Google Sheets picked in Marketplace, with tabs and column names, for the agent's Google Sheets functions.", {
+	args: ["id"],
+	pagination: "offset",
+	gotchas: [
+		"Use spreadsheetId (and optionally a tab title) in config.googleSheets of lookup_google_sheet_rows, add_google_sheet_row or update_google_sheet_row.",
+		"Returns 409 when Google Sheets isn't connected. Connecting Google and picking sheets can only be done by an admin in the web app (Marketplace → Google Sheets); the CLI can't do it.",
+		"--query tabs=false skips reading tabs from Google when you only need the ids.",
+		"Row 1 of each tab holds the column names; the agent writes values by those names.",
+	],
 });
 command(["agents", "playbook", "validate"], "POST", "/agents/{id}/playbook/validate", "Compile and check a Playbook without saving it.", {
 	args: ["id"],
