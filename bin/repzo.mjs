@@ -376,7 +376,7 @@ command(["invoices", "void"], "POST", "/invoices/{id}/void", "Void an invoice th
 command(["invoices", "payments", "create"], "POST", "/invoices/{id}/payments", "Record a payment on an invoice.", {
 	args: ["id"],
 	body: true,
-	gotchas: ["Body: { amount, paymentMethod, paymentDate?, reference?, notes? }. paymentDate can be in the past when moving history in. A payment above the amount due is refused. List payments with repzo payments list."],
+	gotchas: ["Body: { amount, paymentMethod (cash, bank_transfer, credit_card, check, online, other) or customPaymentMethodId, paymentDate?, referenceNumber?, notes? }. paymentDate can be in the past when moving history in. A payment above the amount due is refused. List an invoice's payments with repzo invoices payments list INVOICE_ID."],
 });
 command(["invoices", "returns", "create"], "POST", "/invoices/{id}/returns", "Create a credit note for an invoice.", {
 	args: ["id"],
