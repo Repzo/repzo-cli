@@ -373,6 +373,11 @@ command(["price-offers", "items", "list"], "GET", "/price-offers/{id}/items", "L
 command(["price-offers", "items", "replace"], "PUT", "/price-offers/{id}/items", "Atomically replace price offer line items and recalculate totals.", { args: ["id"], body: true });
 command(["invoices", "open"], "POST", "/invoices/{id}/open", "Open a draft invoice through its guarded workflow.", { args: ["id"] });
 command(["invoices", "void"], "POST", "/invoices/{id}/void", "Void an invoice through its guarded workflow.", { args: ["id"] });
+command(["invoices", "payments", "create"], "POST", "/invoices/{id}/payments", "Record a payment on an invoice.", {
+	args: ["id"],
+	body: true,
+	gotchas: ["Body: { amount, paymentMethod, paymentDate?, reference?, notes? }. paymentDate can be in the past when moving history in. A payment above the amount due is refused. List payments with repzo payments list."],
+});
 command(["invoices", "returns", "create"], "POST", "/invoices/{id}/returns", "Create a credit note for an invoice.", {
 	args: ["id"],
 	body: true,

@@ -74,12 +74,15 @@ Example `import.json`:
   "fieldMapping": {
     "First Name": "firstName",
     "Last Name": "lastName",
-    "Email": "email"
+    "Email": "email",
+    "Loyalty tier": "customProperties.loyalty_tier"
   },
   "updateStrategy": "create_only",
   "skipEmpty": true
 }
 ```
+
+`fieldMapping` maps a file column to a field. Name native fields by key and custom properties as `customProperties.<key>` (or `custom:<key>`), with keys from `repzo properties list contact` (or the module's object). The server stores them as `custom_<definitionId>`, which it also accepts; an unknown or archived key is refused (422) with the column named.
 
 Do not start an import when dry-run validation reports mapping or row errors unless the user explicitly accepts the consequences. Import start is asynchronous; poll the exact job until it reaches a terminal status.
 
