@@ -74,7 +74,7 @@ A `409` means someone changed the flow since you read it, possibly in the web bu
 | `voicemail` | Takes a message and ends the call | none | `greeting`, `language`, `transcribe` |
 | `play_audio` | Speaks a message | `next` | `text` (required), `language` |
 | `forward_call` | Forwards to a phone number | `no_answer` | `number` (E.164), `timeout` |
-| `phone_menu` | "Press 1 for sales" | `digit_1` and so on for each digit, `no_input`, and optional `invalid` | `prompt` (required), `digits` (such as `["1","2"]`), `language`, `invalidMessage` |
+| `phone_menu` | "Press 1 for sales" | one per active key: `digit_0` to `digit_9`, `digit_*` and `digit_#`; then `no_input`, and optional `invalid` | `prompt` (required), `digits`: the active keys, each `"0"`–`"9"`, `"*"` or `"#"` (such as `["1","2","*"]`), `language`, `invalidMessage` |
 | `dial_by_extension` | Caller enters a teammate's extension | `no_answer`, `no_match` | `prompt` (required), `language`, `ringTimeout`, `invalidMessage` |
 | `business_hours` | Branches on the line's business hours | `open`, `closed` | none needed |
 | `caller_condition` | Branches on who's calling | `matched`, `not_matched` | `mode`: `saved_contact` (is the number saved) or `rules` with `rules` (a segment rule tree) |
