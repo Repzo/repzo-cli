@@ -50,7 +50,7 @@ const { stdout } = await execFileAsync(process.execPath, [
 	join(root, "bin", "repzo.mjs"),
 	"commands",
 	"--json",
-]);
+], { maxBuffer: 16 * 1024 * 1024 }); // the command list is over Node's 1 MB default
 const catalog = JSON.parse(stdout).data;
 const leafCommands = new Set(catalog.commands.map((entry) => entry.command));
 const globalFlags = new Set(catalog.globalFlags.map((entry) => entry.name));

@@ -143,6 +143,20 @@ repzo invoices returns create INVOICE_ID --data '{"reason":"Damaged"}' --dry-run
 
 Creating or editing a document saves a draft. Posting, cancelling, reversing and closing change the books and need `--yes`. Add `--query entityId=ID` to work in a legal entity other than your default. Accounting needs a browser login (`repzo auth login`) and Accounting access; API keys can't use it.
 
+## HR
+
+Employees, their family and contracts, papers to renew, and the Saudi checks (Qiwa status, wages against GOSI's list, wage protection files):
+
+```bash
+repzo hr companies list
+repzo hr employees create --data @employee.json --dry-run
+repzo hr documents expiring --query entityId=ENTITY_ID --query state=soon
+repzo hr gosi compare --query entityId=ENTITY_ID --query show=different
+repzo hr wage-files check PAY_RUN_ID
+```
+
+ID numbers, passports and IBANs can be saved, but only their last 4 characters are ever shown. HR needs a browser login, the HR add-on and an HR role; run `repzo auth login` again if you signed in before HR was added. Approving and paying a pay run stay in the app.
+
 ## Call flows
 
 Build the steps that decide what happens when someone calls a number, the same flows as the web builder:
