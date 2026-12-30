@@ -8,19 +8,29 @@ Accounting needs a browser login (`repzo auth login`), the Accounting add-on, an
 
 Everything happens in one legal entity at a time: your default unless you add `--query entityId=ENTITY_ID`. List them with `repzo accounting entities list`. Read the entity first, and use the same `entityId` for every command in one task. Never move between entities silently.
 
+### Group companies
+
+Companies in one Accounting Group share the group chart. What can differ, and how the group reports still add up:
+
+- **Company-only accounts.** With `allowLocalAccounts: true` on the company (`entities update`), `accounts create` with `"scope":"company"` adds an account to that company only. A posting account must name the group account it rolls into in `mappedGroupAccountId`: pick it from `group-accounts list --query accountType=asset --query postingOnly=true`. Without `scope` the account goes to every company, as before.
+- **Local (country) charts.** `local-charts create`, then `local-charts accounts import CHART_ID` (rows of `code`, `name`, `accountType`, `isGroup`, `parentCode`), set the company's `localChartId` with `entities update`, and link its posting accounts with `local-charts link` (`{"mappings":[{"accountId":…,"localAccountId":…}]}`, same type, never a heading). Then add `--query chart=local` to `reports trial-balance`, `profit-and-loss` or `balance-sheet`.
+- **Partner company.** Set `partnerAccountId` (the customer that stands for the company) and `partnerSupplierId` (the supplier) with `entities update`. Lines with those parties, or on an intercompany pair's accounts, get `partnerEntityId` on their own; a journal entry line can also send `partnerEntityId`.
+- **Automatic eliminations.** `intercompany matching --query groupId=GROUP_ID --query asOf=2026-12-31` shows each pair's balances, what's left to eliminate and two differences that should be 0. `eliminations generate` turns that into drafts; post them with `eliminations post`.
+- **Ownership.** `ownershipPercentage`, `consolidationMethod` (`full`, `proportionate`, `equity`), `consolidationStartDate` and `investmentAccountId` (an asset account in the owner company's books; needs the start date) on `entities update`. Consolidated reports then show goodwill, non-controlling interests and associates; their `meta.notes` say how ownership was applied.
+
 ## What changes the books
 
 | Kind of command | Effect | Ask first? |
 |---|---|---|
 | `list`, `get`, reports, `preview`, `status`, `check`, `candidates`, `open-items` | Read only | No |
-| `create` and `update` on journal entries, bills, expenses, payment entries, landed costs, prepaid expenses, period closing vouchers, eliminations | Saves a **draft**. Nothing reaches the ledger | No, beyond the user asking for the change |
+| `create` and `update` on journal entries, bills, expenses, payment entries, landed costs, prepaid expenses, period closing vouchers, eliminations; `eliminations generate` | Saves a **draft**. Nothing reaches the ledger | No, beyond the user asking for the change |
 | `post` | **Posts to the ledger**. A posted document can't be edited, only cancelled or reversed | Always |
 | `cancel`, `reverse`, `reverse-write-off`, `deposits reverse`, `year-close cancel` | Adds the opposite entries | Always |
 | `bank transfer`, `bank deposits create`, `bills payments create`, `invoices write-off`, `invoices returns create` (credit note), `credit-applications create`, `opening-balances documents bring-in`, `opening-balances stock create`, `assets disposals create`, `currency-revaluation post` | **Post immediately**: there's no draft | Always |
 | `assets create` | Posts only with `acquisitionCreditAccountId` (the purchase) or `isOpening: true` (an asset you already owned) | Always when either is sent |
 | `assets depreciate`, `prepaid-expenses process`, `deferred-revenue process`, retries of scheduled-posting issues | Post **many entries at once** | Always, and say how far they run |
 | `year-close close`, `period-closing-vouchers post`, `fiscal-lock update` | Close or lock periods. Nothing can be posted or changed before the lock date | Always |
-| `settings update`, `mappings update`, `members access set`, `entities members set`, `document-sequences update`, `withholding-categories`, `payment-terms` | Change how the books work for everyone | Always |
+| `settings update`, `mappings update`, `members access set`, `entities members set`, `entities update` (group settings), `local-charts …` changes, `document-sequences update`, `withholding-categories`, `payment-terms` | Change how the books work for everyone | Always |
 
 Never post, cancel, reverse or close as a side effect of "create" or "fix". Stop at the draft and tell the user what posting would do, unless they asked for it to be posted. Every write needs `--dry-run` first and `--yes` to send.
 
@@ -152,8 +162,10 @@ Run `repzo commands --json` for each command's arguments, body and notes. The fa
 | `product-account-defaults` | resolve, get | update |
 | `entities` | list | create, update, members list, members set |
 | `members` | none | access get, access set |
-| `intercompany` | get | relationships create, relationships update |
-| `eliminations` | list | create, update, post, reverse |
+| `group-accounts` | list | none |
+| `local-charts` | list, accounts list | create, update, delete, accounts create, accounts update, accounts delete, accounts import, link |
+| `intercompany` | get, matching | relationships create, relationships update |
+| `eliminations` | list | create, update, post, reverse, generate |
 | `reports` | balance-sheet, trial-balance, profit-and-loss, cash-flow, vat-return, vat-return documents, ar-aging, ap-aging, general-ledger, stock-ledger, statement, statement-customers, open-items, consolidated trial-balance, consolidated balance-sheet, consolidated cash-flow, consolidated profit-and-loss | none |
 
 ## Things that surprise people
@@ -173,4 +185,6 @@ Run `repzo commands --json` for each command's arguments, body and notes. The fa
 - `bills payments delete` needs the bill the payment belongs to. Another bill's id gives 404.
 - Customers are CRM accounts (companies or individuals). Make a contact an individual customer with `customers create-individual`.
 - `vat-basis` is the Saudi VAT (ZATCA) basis: `invoice` (accrual, the default) or `cash` (VAT counts when paid). Run `vat-basis get` before `vat-basis change`: the start date must be the first day of the tax period after ZATCA's approval, and a voluntary return to invoice basis needs 2 years on cash. It changes only the VAT return, never invoices or the ledger. `reports vat-return documents` lists the paid documents behind a cash-basis return.
+- Choosing a different `localChartId` for a company clears all its local links. `eliminations generate` replaces the pair's older automatic drafts and refuses a date before an automatic elimination that's already posted.
+- A manual journal line on Due from (or Due to) related entities is a receivable (payable) line, so it needs the sister company's customer (supplier) as the party.
 - Listing fiscal years creates the standard years if they're missing, and reading the intercompany setup can add missing system accounts. Both are expected.
